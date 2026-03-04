@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Becoming Abigail">
+<title>Becoming Abigail</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF6F1; --warm: #F5EDE3; --blush: #EDD5C8;
+  --rose: #C4785A; --deep-rose: #9A5240;
+  --sage: #B8C9B4; --deep-sage: #6B8F67;
+  --gold: #C9A96E; --deep-gold: #8A6E3E;
+  --lavender: #C8C0D8; --deep-lavender: #7068A0;
+  --teal: #A8C4C0; --deep-teal: #4A8080;
+  --text: #2A1F18; --text-mid: #6B5040; --text-light: #9A8070;
+  --white: #FEFCF9;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Jost',sans-serif; background:var(--cream); color:var(--text); min-height:100vh; overflow-x:hidden; }
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+.nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--white);
+  border-top:1px solid rgba(42,31,24,0.08); display:flex;
+  padding-bottom:env(safe-area-inset-bottom); z-index:100;
+  box-shadow:0 -4px 24px rgba(42,31,24,0.06);
+}
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 4px 8px; gap:4px; background:none; border:none; cursor:pointer; transition:all 0.2s; }
+.nav-btn .icon { font-size:20px; transition:transform 0.2s; }
+.nav-btn .label { font-size:9px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-light); transition:color 0.2s; }
+.nav-btn.active .label { color:var(--rose); }
+.nav-btn.active .icon { transform:scale(1.15); }
+.page-header { padding:56px 24px 20px; background:var(--white); border-bottom:1px solid rgba(42,31,24,0.06); }
+.page-eyebrow { font-size:10px; font-weight:500; letter-spacing:3px; text-transform:uppercase; color:var(--text-light); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:300; color:var(--text); }
+.page-title em { font-style:italic; color:var(--rose); }
+.scroll-content { flex:1; overflow-y:auto; padding:20px 20px 100px; -webkit-overflow-scrolling:touch; }
+.card { background:var(--white); border-radius:20px; padding:20px; margin-bottom:12px; box-shadow:0 2px 16px rgba(42,31,24,0.05); border:1px solid rgba(42,31,24,0.04); }
+.card-title { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:600; margin-bottom:12px; color:var(--text); }
+.card-sub { font-size:11px; color:var(--text-light); font-style:italic; margin-bottom:14px; line-height:1.5; }
+
+/* HOME */
+.home-greeting { padding:56px 24px 20px; background:linear-gradient(160deg,var(--warm) 0%,var(--cream) 100%); }
+.greeting-eyebrow { font-size:10px; font-weight:500; letter-spacing:3px; text-transform:uppercase; color:var(--text-light); margin-bottom:8px; }
+.greeting-name { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:300; line-height:1.1; margin-bottom:6px; }
+.greeting-name em { font-style:italic; color:var(--rose); }
+.greeting-date { font-size:12px; color:var(--text-light); font-weight:300; }
+.checkin-card { background:var(--white); border-radius:20px; padding:20px; margin-bottom:12px; box-shadow:0 2px 16px rgba(42,31,24,0.05); }
+.checkin-q { font-size:14px; font-weight:500; margin-bottom:14px; }
+.energy-options { display:flex; gap:6px; flex-wrap:wrap; }
+.energy-btn { flex:1; min-width:70px; padding:10px 6px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); cursor:pointer; font-family:'Jost',sans-serif; font-size:11px; font-weight:500; text-align:center; transition:all 0.2s; color:var(--text-mid); }
+.energy-btn.selected { border-color:var(--rose); background:#FDF0EB; color:var(--deep-rose); }
+.energy-response { margin-top:14px; padding:14px; background:#FDF0EB; border-radius:12px; font-size:13px; color:var(--deep-rose); line-height:1.5; display:none; font-style:italic; }
+.energy-response.visible { display:block; }
+/* DAILY CHECK-IN */
+.checkin-group { margin-bottom:20px; }
+.checkin-group-title { font-size:9px; font-weight:500; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid rgba(42,31,24,0.06); }
+.checkin-group.feel .checkin-group-title { color:var(--deep-rose); }
+.checkin-group.body .checkin-group-title { color:var(--deep-sage); }
+.checkin-group.mind .checkin-group-title { color:var(--deep-lavender); }
+.checkin-group.release .checkin-group-title { color:var(--deep-gold); }
+.checkin-question { margin-bottom:14px; }
+.checkin-label { font-size:13px; font-weight:500; color:var(--text); margin-bottom:8px; display:block; }
+.checkin-sub { font-size:11px; color:var(--text-light); font-style:italic; margin-bottom:8px; display:block; }
+.checkin-input { width:100%; padding:10px 14px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:13px; color:var(--text); outline:none; }
+.checkin-input:focus { border-color:var(--rose); }
+.checkin-textarea { width:100%; padding:10px 14px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:13px; color:var(--text); outline:none; resize:none; min-height:70px; line-height:1.5; }
+.checkin-textarea:focus { border-color:var(--rose); }
+.scale-btns { display:flex; gap:6px; }
+.scale-btn { flex:1; padding:10px 4px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); cursor:pointer; font-family:'Jost',sans-serif; font-size:12px; font-weight:500; text-align:center; transition:all 0.2s; color:var(--text-mid); }
+.scale-btn.selected { border-color:var(--rose); background:#FDF0EB; color:var(--deep-rose); }
+.cycle-btns { display:flex; gap:6px; flex-wrap:wrap; }
+.cycle-btn { flex:1; min-width:80px; padding:9px 6px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); cursor:pointer; font-family:'Jost',sans-serif; font-size:11px; font-weight:500; text-align:center; transition:all 0.2s; color:var(--text-mid); }
+.cycle-btn.selected { border-color:var(--rose); background:#FDF0EB; color:var(--deep-rose); }
+.battery-btns { display:flex; gap:6px; }
+.battery-btn { flex:1; padding:10px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); cursor:pointer; font-family:'Jost',sans-serif; font-size:11px; font-weight:500; text-align:center; transition:all 0.2s; color:var(--text-mid); }
+.battery-btn.selected { border-color:var(--deep-teal); background:rgba(74,128,128,0.08); color:var(--deep-teal); }
+.ate-btns { display:flex; gap:6px; }
+.ate-btn { flex:1; padding:10px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); cursor:pointer; font-family:'Jost',sans-serif; font-size:11px; font-weight:500; text-align:center; transition:all 0.2s; color:var(--text-mid); }
+.ate-btn.selected { border-color:var(--deep-sage); background:rgba(107,143,103,0.1); color:var(--deep-sage); }
+.btn-checkin-save { width:100%; padding:14px; background:var(--rose); color:white; border:none; border-radius:14px; font-family:'Jost',sans-serif; font-size:14px; font-weight:500; cursor:pointer; margin-top:4px; transition:background 0.2s; }
+.btn-checkin-save:hover { background:var(--deep-rose); }
+.checkin-saved { text-align:center; padding:20px; display:none; }
+.checkin-saved-emoji { font-size:32px; margin-bottom:8px; }
+.checkin-saved-text { font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; color:var(--text); }
+.checkin-saved-sub { font-size:12px; color:var(--text-light); margin-top:6px; }
+/* PATTERN LOG */
+.pattern-entry { padding:14px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.pattern-entry:last-child { border-bottom:none; }
+.pattern-date { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-light); margin-bottom:8px; }
+.pattern-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.pattern-chip { font-size:11px; padding:3px 10px; border-radius:20px; font-weight:500; }
+.chip-energy { background:rgba(196,120,90,0.12); color:var(--deep-rose); }
+.chip-mood { background:rgba(112,104,160,0.12); color:var(--deep-lavender); }
+.chip-sleep { background:rgba(74,128,128,0.12); color:var(--deep-teal); }
+.chip-cycle { background:rgba(201,169,110,0.15); color:var(--deep-gold); }
+.chip-battery { background:rgba(107,143,103,0.12); color:var(--deep-sage); }
+.chip-ate { background:rgba(184,201,180,0.3); color:var(--deep-sage); }
+.pattern-text { font-size:12px; color:var(--text-mid); line-height:1.5; font-style:italic; }
+.view-toggle { display:flex; gap:8px; margin-bottom:16px; }
+.view-btn { flex:1; padding:10px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:12px; font-weight:500; color:var(--text-mid); cursor:pointer; text-align:center; transition:all 0.2s; }
+.view-btn.active { background:var(--rose); border-color:var(--rose); color:white; }
+.northstar-card { background:linear-gradient(135deg,#2A1F18 0%,#4A3020 100%); border-radius:20px; padding:22px; margin-bottom:12px; position:relative; overflow:hidden; }
+.northstar-card::before { content:''; position:absolute; top:-30px; right:-30px; width:120px; height:120px; border-radius:50%; background:rgba(201,169,110,0.1); }
+.northstar-label { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; font-weight:500; }
+.northstar-text { font-family:'Cormorant Garamond',serif; font-size:16px; font-style:italic; color:#FAF6F1; line-height:1.6; position:relative; z-index:1; }
+.intention-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.intention-item:last-child { border-bottom:none; }
+.intention-check { width:22px; height:22px; border-radius:7px; border:1.5px solid rgba(42,31,24,0.15); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; margin-top:1px; background:var(--cream); }
+.intention-check.done { background:var(--deep-sage); border-color:var(--deep-sage); }
+.intention-check.done::after { content:'✓'; color:white; font-size:12px; font-weight:600; }
+.intention-body { flex:1; }
+.intention-text { font-size:14px; color:var(--text); line-height:1.4; transition:all 0.2s; }
+.intention-text.done { color:var(--text-light); text-decoration:line-through; }
+.intention-pill { display:inline-block; margin-top:4px; font-size:9px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; padding:2px 8px; border-radius:20px; }
+.pill-roots { background:rgba(196,120,90,0.12); color:var(--deep-rose); }
+.pill-restore { background:rgba(107,143,103,0.12); color:var(--deep-sage); }
+.pill-create { background:rgba(112,104,160,0.12); color:var(--deep-lavender); }
+.pill-connect { background:rgba(74,128,128,0.12); color:var(--deep-teal); }
+.pill-build { background:rgba(138,110,62,0.12); color:var(--deep-gold); }
+.add-intention { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.add-intention input { flex:1; min-width:140px; padding:10px 14px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:13px; color:var(--text); outline:none; }
+.add-intention input:focus { border-color:var(--rose); }
+.add-intention select { padding:10px 10px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:12px; color:var(--text-mid); outline:none; cursor:pointer; }
+.btn-add { padding:10px 16px; border-radius:12px; background:var(--rose); color:white; border:none; font-family:'Jost',sans-serif; font-size:14px; font-weight:500; cursor:pointer; transition:background 0.2s; }
+.btn-add:hover { background:var(--deep-rose); }
+.spark-card { background:linear-gradient(135deg,var(--lavender) 0%,#E8E0F0 100%); border-radius:20px; padding:20px; margin-bottom:12px; }
+.spark-label { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--deep-lavender); margin-bottom:8px; font-weight:500; }
+.spark-text { font-size:14px; color:var(--text); line-height:1.5; }
+.spark-sub { font-size:12px; color:var(--deep-lavender); margin-top:6px; font-style:italic; }
+
+/* RESTORE */
+.dopamine-tier { margin-bottom:8px; border-radius:20px; overflow:hidden; box-shadow:0 2px 16px rgba(42,31,24,0.05); }
+.tier-header { padding:16px 20px; display:flex; align-items:center; gap:12px; cursor:pointer; }
+.tier-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.tier-info { flex:1; }
+.tier-name { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:600; }
+.tier-desc { font-size:11px; color:var(--text-light); margin-top:2px; }
+.tier-arrow { font-size:16px; color:var(--text-light); transition:transform 0.3s; }
+.tier-arrow.open { transform:rotate(180deg); }
+.tier-items { display:none; padding:0 20px 16px; }
+.tier-items.open { display:block; }
+.tier-item { padding:10px 0; border-bottom:1px solid rgba(42,31,24,0.05); font-size:13px; color:var(--text); line-height:1.4; }
+.tier-item:last-child { border-bottom:none; }
+.tier-item-note { font-size:11px; color:var(--text-light); margin-top:3px; }
+.low-tier .tier-header { background:#FBF0EC; } .low-tier .tier-icon { background:rgba(196,120,90,0.15); } .low-tier .tier-name { color:var(--deep-rose); } .low-tier .tier-items { background:var(--white); }
+.med-tier .tier-header { background:#EFF5EE; } .med-tier .tier-icon { background:rgba(107,143,103,0.15); } .med-tier .tier-name { color:var(--deep-sage); } .med-tier .tier-items { background:var(--white); }
+.high-tier .tier-header { background:#F8F2E8; } .high-tier .tier-icon { background:rgba(201,169,110,0.15); } .high-tier .tier-name { color:var(--deep-gold); } .high-tier .tier-items { background:var(--white); }
+
+/* CREATE */
+.prompt-card { background:linear-gradient(135deg,#2A1F18 0%,#3D2A1E 100%); border-radius:20px; padding:22px; margin-bottom:12px; position:relative; overflow:hidden; }
+.prompt-card::before { content:''; position:absolute; top:-20px; right:-20px; width:100px; height:100px; border-radius:50%; background:rgba(201,169,110,0.08); }
+.prompt-category { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:10px; font-weight:500; }
+.prompt-text { font-family:'Cormorant Garamond',serif; font-size:19px; font-style:italic; color:#FAF6F1; line-height:1.5; margin-bottom:16px; position:relative; z-index:1; }
+.prompt-refresh { background:rgba(250,246,241,0.1); border:1px solid rgba(250,246,241,0.15); color:rgba(250,246,241,0.7); border-radius:10px; padding:8px 16px; font-family:'Jost',sans-serif; font-size:12px; cursor:pointer; transition:all 0.2s; }
+.prompt-refresh:hover { background:rgba(250,246,241,0.15); }
+.write-area { width:100%; min-height:120px; border:1.5px solid rgba(42,31,24,0.1); border-radius:14px; padding:14px; font-family:'Cormorant Garamond',serif; font-size:17px; color:var(--text); background:var(--cream); resize:none; outline:none; line-height:1.6; }
+.write-area:focus { border-color:var(--rose); }
+.btn-save { width:100%; padding:14px; background:var(--rose); color:white; border:none; border-radius:14px; font-family:'Jost',sans-serif; font-size:14px; font-weight:500; cursor:pointer; margin-top:10px; transition:background 0.2s; }
+.btn-save:hover { background:var(--deep-rose); }
+.btn-secondary { width:100%; padding:12px; background:none; color:var(--rose); border:1.5px solid var(--rose); border-radius:14px; font-family:'Jost',sans-serif; font-size:13px; font-weight:500; cursor:pointer; margin-top:8px; transition:all 0.2s; }
+.entry-item { padding:14px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.entry-date { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-light); margin-bottom:3px; }
+.entry-prompt-label { font-size:11px; color:var(--deep-lavender); font-style:italic; margin-bottom:5px; }
+.entry-text { font-family:'Cormorant Garamond',serif; font-size:15px; color:var(--text); line-height:1.5; }
+
+/* TABS */
+.tab-bar { display:flex; gap:6px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px; }
+.tab-btn { padding:8px 16px; border-radius:20px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:12px; font-weight:500; color:var(--text-mid); cursor:pointer; white-space:nowrap; transition:all 0.2s; flex-shrink:0; }
+.tab-btn.active { background:var(--rose); border-color:var(--rose); color:white; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* BOOKS */
+.book-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.book-status { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.status-reading { background:var(--rose); }
+.status-want { background:var(--sage); }
+.status-done { background:var(--deep-sage); }
+.book-title { font-size:14px; font-weight:500; color:var(--text); }
+.book-author { font-size:12px; color:var(--text-light); margin-top:2px; }
+.book-tag { font-size:10px; padding:2px 8px; border-radius:10px; margin-top:4px; display:inline-block; font-weight:500; }
+.tag-reading { background:rgba(196,120,90,0.12); color:var(--deep-rose); }
+.tag-want { background:rgba(184,201,180,0.3); color:var(--deep-sage); }
+.tag-done { background:rgba(107,143,103,0.12); color:var(--deep-sage); }
+
+/* MOOD BOARD */
+.moodboard-category { margin-bottom:16px; }
+.moodboard-cat-title { font-size:11px; font-weight:500; letter-spacing:2px; text-transform:uppercase; color:var(--text-light); margin-bottom:8px; }
+.moodboard-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.moodboard-item:last-child { border-bottom:none; }
+.moodboard-link { font-size:13px; color:var(--deep-lavender); text-decoration:none; word-break:break-all; }
+.moodboard-note { font-size:12px; color:var(--text-light); margin-top:3px; font-style:italic; }
+.moodboard-delete { background:none; border:none; color:var(--text-light); cursor:pointer; font-size:16px; padding:0 4px; flex-shrink:0; }
+
+/* RECIPES */
+.recipe-item { padding:12px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.recipe-name { font-size:14px; font-weight:500; color:var(--text); }
+.recipe-note { font-size:12px; color:var(--text-light); margin-top:3px; font-style:italic; }
+
+/* VLOG IDEAS */
+.vlog-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.vlog-text { font-size:13px; color:var(--text); flex:1; line-height:1.4; }
+.vlog-date { font-size:10px; color:var(--text-light); margin-top:3px; }
+.delete-btn { background:none; border:none; color:var(--text-light); cursor:pointer; font-size:16px; flex-shrink:0; }
+
+/* INPUTS */
+.input-row { display:flex; gap:8px; margin-top:12px; }
+.input-field { flex:1; padding:10px 14px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:13px; color:var(--text); outline:none; }
+.input-field:focus { border-color:var(--rose); }
+.input-select { padding:10px; border-radius:12px; border:1.5px solid rgba(42,31,24,0.1); background:var(--cream); font-family:'Jost',sans-serif; font-size:12px; color:var(--text-mid); outline:none; cursor:pointer; }
+
+/* EXTERNAL LINKS */
+.external-link { display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--warm); border-radius:14px; margin-bottom:8px; text-decoration:none; color:var(--text); border:1px solid rgba(42,31,24,0.06); transition:all 0.2s; }
+.external-link:hover { background:var(--blush); }
+.link-icon { font-size:22px; }
+.link-label { font-size:14px; font-weight:500; }
+.link-sub { font-size:11px; color:var(--text-light); margin-top:2px; }
+.link-arrow { margin-left:auto; color:var(--text-light); font-size:14px; }
+
+/* ROOTS */
+.vision-text { font-family:'Cormorant Garamond',serif; font-size:17px; font-style:italic; line-height:1.7; color:var(--text); }
+.milestone-item { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.milestone-year { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--rose); min-width:52px; }
+.milestone-title { font-size:14px; font-weight:500; color:var(--text); margin-bottom:2px; }
+.milestone-text { font-size:13px; line-height:1.5; color:var(--text-mid); }
+.value-pill { display:inline-block; padding:6px 14px; border-radius:20px; margin:4px; font-size:12px; font-weight:500; background:var(--warm); color:var(--text-mid); border:1px solid rgba(42,31,24,0.08); }
+
+/* SPIRAL */
+.spiral-screen { background:linear-gradient(160deg,#2A1F18 0%,#3D2A1E 60%,#2A1F18 100%); min-height:100vh; display:none; flex-direction:column; align-items:center; justify-content:center; padding:40px 28px; text-align:center; }
+.spiral-screen.active { display:flex; }
+.spiral-title { font-family:'Cormorant Garamond',serif; font-size:13px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); margin-bottom:40px; font-style:italic; }
+.spiral-affirmation { font-family:'Cormorant Garamond',serif; font-size:26px; font-style:italic; color:#FAF6F1; line-height:1.4; margin-bottom:20px; opacity:0; animation:fadeIn 0.8s ease forwards; }
+.spiral-affirmation:nth-child(3){animation-delay:0.3s} .spiral-affirmation:nth-child(4){animation-delay:0.6s} .spiral-affirmation:nth-child(5){animation-delay:0.9s}
+.spiral-vision { background:rgba(201,169,110,0.1); border:1px solid rgba(201,169,110,0.2); border-radius:16px; padding:20px; margin:24px 0; font-family:'Cormorant Garamond',serif; font-size:15px; font-style:italic; color:rgba(250,246,241,0.8); line-height:1.6; opacity:0; animation:fadeIn 0.8s ease 1.2s forwards; }
+.spiral-actions { display:flex; flex-direction:column; gap:10px; width:100%; margin-top:10px; opacity:0; animation:fadeIn 0.8s ease 1.5s forwards; }
+.spiral-action-btn { padding:14px; border-radius:14px; font-family:'Jost',sans-serif; font-size:13px; font-weight:500; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-therapy { background:var(--rose); color:white; }
+.btn-dopamine { background:rgba(250,246,241,0.1); color:rgba(250,246,241,0.8); border:1px solid rgba(250,246,241,0.15) !important; }
+.btn-back { background:none; color:rgba(250,246,241,0.4); font-size:12px; padding:10px; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade-in{animation:fadeIn 0.5s ease both} .fade-in-delay{animation:fadeIn 0.5s ease 0.15s both} .fade-in-delay2{animation:fadeIn 0.5s ease 0.3s both}
+
+/* NOTIFICATIONS */
+.notif-card { background:linear-gradient(135deg,#EFF5EE,#F5EDE3); border-radius:20px; padding:20px; margin-bottom:12px; border:1px solid rgba(107,143,103,0.15); }
+.notif-status { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.notif-dot { width:10px; height:10px; border-radius:50%; background:var(--sage); flex-shrink:0; }
+.notif-dot.active { background:var(--deep-sage); box-shadow:0 0 0 3px rgba(107,143,103,0.2); }
+.notif-status-text { font-size:13px; color:var(--text-mid); }
+.notif-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(42,31,24,0.05); }
+.notif-item:last-child { border-bottom:none; }
+.notif-time { font-size:12px; font-weight:500; color:var(--deep-sage); min-width:55px; }
+.notif-label { font-size:13px; color:var(--text); flex:1; }
+.notif-msg { font-size:11px; color:var(--text-light); font-style:italic; margin-top:2px; }
+.btn-enable-notif { width:100%; padding:12px; background:var(--deep-sage); color:white; border:none; border-radius:12px; font-family:Jost,sans-serif; font-size:13px; font-weight:500; cursor:pointer; margin-top:12px; transition:background 0.2s; }
+.btn-enable-notif:hover { background:#5a7a55; }
+
+/* BRAIN DUMP */
+.dump-textarea { width:100%; min-height:120px; border:1.5px solid rgba(42,31,24,0.1); border-radius:14px; padding:14px; font-family:'Jost',sans-serif; font-size:14px; color:var(--text); background:var(--cream); resize:none; outline:none; line-height:1.7; }
+.dump-textarea:focus { border-color:var(--rose); }
+.dump-textarea::placeholder { color:var(--text-light); font-style:italic; }
+.btn-sort { width:100%; padding:14px; background:linear-gradient(135deg,#2A1F18,#4A3020); color:var(--gold); border:none; border-radius:14px; font-family:'Jost',sans-serif; font-size:14px; font-weight:500; cursor:pointer; margin-top:10px; transition:all 0.2s; letter-spacing:0.5px; }
+.btn-sort:disabled { opacity:0.5; cursor:not-allowed; }
+.sort-loading { text-align:center; padding:16px; font-size:13px; color:var(--text-light); font-style:italic; display:none; }
+.dump-results { margin-top:16px; }
+.dump-category { margin-bottom:14px; }
+.dump-cat-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.dump-cat-label { font-size:10px; font-weight:500; letter-spacing:2.5px; text-transform:uppercase; }
+.dump-cat-count { font-size:11px; color:var(--text-light); }
+.dump-item { display:flex; align-items:flex-start; gap:10px; padding:9px 12px; border-radius:12px; margin-bottom:6px; background:var(--cream); border:1px solid rgba(42,31,24,0.06); }
+.dump-item-text { flex:1; font-size:13px; color:var(--text); line-height:1.4; }
+.dump-item-actions { display:flex; gap:6px; flex-shrink:0; margin-top:1px; }
+.dump-action-btn { background:none; border:none; font-size:12px; cursor:pointer; color:var(--text-light); padding:2px 4px; border-radius:6px; transition:all 0.2s; white-space:nowrap; }
+.dump-action-btn:hover { color:var(--rose); background:rgba(196,120,90,0.08); }
+.cat-todo .dump-cat-label { color:var(--deep-rose); }
+.cat-todo .dump-item { border-color:rgba(196,120,90,0.15); }
+.cat-ideas .dump-cat-label { color:var(--deep-lavender); }
+.cat-ideas .dump-item { border-color:rgba(112,104,160,0.15); }
+.cat-research .dump-cat-label { color:var(--deep-teal); }
+.cat-research .dump-item { border-color:rgba(74,128,128,0.15); }
+.cat-someday .dump-cat-label { color:var(--deep-gold); }
+.cat-someday .dump-item { border-color:rgba(201,169,110,0.2); }
+.cat-feels .dump-cat-label { color:var(--deep-sage); }
+.cat-feels .dump-item { border-color:rgba(107,143,103,0.15); }
+.cat-questions .dump-cat-label { color:var(--text-mid); }
+.cat-questions .dump-item { border-color:rgba(42,31,24,0.1); }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-greeting fade-in">
+    <p class="greeting-eyebrow">Welcome back</p>
+    <h1 class="greeting-name"><em>Becoming</em><br>Abigail</h1>
+    <p class="greeting-date" id="today-date"></p>
+  </div>
+  <div class="scroll-content">
+    <div class="checkin-card fade-in-delay" id="checkin-form">
+      <p class="card-title">Today's Check-In</p>
+      <p class="card-sub" id="checkin-already-done" style="display:none;color:var(--deep-sage);">✓ Already checked in today — <span style="cursor:pointer;text-decoration:underline;color:var(--rose);" onclick="reopenCheckin()">fill in again</span></p>
+
+      <div id="checkin-fields">
+        <!-- FEEL -->
+        <div class="checkin-group feel">
+          <p class="checkin-group-title">🌸 Feel</p>
+          <div class="checkin-question">
+            <label class="checkin-label">Energy level today</label>
+            <div class="scale-btns">
+              <button class="scale-btn" data-field="energy" data-val="1" onclick="selectScale(this,'energy')">1<br><span style="font-size:9px">Empty</span></button>
+              <button class="scale-btn" data-field="energy" data-val="2" onclick="selectScale(this,'energy')">2<br><span style="font-size:9px">Low</span></button>
+              <button class="scale-btn" data-field="energy" data-val="3" onclick="selectScale(this,'energy')">3<br><span style="font-size:9px">Okay</span></button>
+              <button class="scale-btn" data-field="energy" data-val="4" onclick="selectScale(this,'energy')">4<br><span style="font-size:9px">Good</span></button>
+              <button class="scale-btn" data-field="energy" data-val="5" onclick="selectScale(this,'energy')">5<br><span style="font-size:9px">Great</span></button>
+            </div>
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">Mood in one word</label>
+            <input class="checkin-input" id="ci-mood" placeholder="e.g. calm, anxious, hopeful, heavy..." />
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">Social battery</label>
+            <div class="battery-btns">
+              <button class="battery-btn" data-val="drained" onclick="selectBattery(this)">🪫 Drained</button>
+              <button class="battery-btn" data-val="neutral" onclick="selectBattery(this)">😐 Neutral</button>
+              <button class="battery-btn" data-val="full" onclick="selectBattery(this)">⚡ Full</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BODY -->
+        <div class="checkin-group body">
+          <p class="checkin-group-title">🌿 Body</p>
+          <div class="checkin-question">
+            <label class="checkin-label">Sleep quality last night</label>
+            <div class="scale-btns">
+              <button class="scale-btn" data-field="sleep" data-val="1" onclick="selectScale(this,'sleep')">1<br><span style="font-size:9px">Terrible</span></button>
+              <button class="scale-btn" data-field="sleep" data-val="2" onclick="selectScale(this,'sleep')">2<br><span style="font-size:9px">Poor</span></button>
+              <button class="scale-btn" data-field="sleep" data-val="3" onclick="selectScale(this,'sleep')">3<br><span style="font-size:9px">Okay</span></button>
+              <button class="scale-btn" data-field="sleep" data-val="4" onclick="selectScale(this,'sleep')">4<br><span style="font-size:9px">Good</span></button>
+              <button class="scale-btn" data-field="sleep" data-val="5" onclick="selectScale(this,'sleep')">5<br><span style="font-size:9px">Great</span></button>
+            </div>
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">How does your body feel physically?</label>
+            <input class="checkin-input" id="ci-body" placeholder="e.g. achy, tired, strong, heavy, okay..." />
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">Did you eat enough today?</label>
+            <div class="ate-btns">
+              <button class="ate-btn" data-val="yes" onclick="selectAte(this)">✓ Yes</button>
+              <button class="ate-btn" data-val="somewhat" onclick="selectAte(this)">~ Somewhat</button>
+              <button class="ate-btn" data-val="no" onclick="selectAte(this)">✗ Not really</button>
+            </div>
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">Cycle phase</label>
+            <span class="checkin-sub">Tracking this helps identify patterns in energy, mood, and capacity</span>
+            <div class="cycle-btns">
+              <button class="cycle-btn" data-val="menstrual" onclick="selectCycle(this)">🔴 Menstrual<br><span style="font-size:9px;font-weight:300">Days 1–5</span></button>
+              <button class="cycle-btn" data-val="follicular" onclick="selectCycle(this)">🌱 Follicular<br><span style="font-size:9px;font-weight:300">Days 6–13</span></button>
+              <button class="cycle-btn" data-val="ovulation" onclick="selectCycle(this)">☀️ Ovulation<br><span style="font-size:9px;font-weight:300">Days 14–17</span></button>
+              <button class="cycle-btn" data-val="luteal" onclick="selectCycle(this)">🌙 Luteal<br><span style="font-size:9px;font-weight:300">Days 18–28</span></button>
+              <button class="cycle-btn" data-val="unsure" onclick="selectCycle(this)">? Not sure</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIND -->
+        <div class="checkin-group mind">
+          <p class="checkin-group-title">✨ Mind</p>
+          <div class="checkin-question">
+            <label class="checkin-label">What went well today?</label>
+            <textarea class="checkin-textarea" id="ci-well" placeholder="Even one small thing counts..."></textarea>
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">What didn't go well?</label>
+            <textarea class="checkin-textarea" id="ci-notwell" placeholder="No judgment. Just honest."></textarea>
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">One thing I'm grateful for today</label>
+            <input class="checkin-input" id="ci-grateful" placeholder="Anything — big or tiny..." />
+          </div>
+        </div>
+
+        <!-- RELEASE -->
+        <div class="checkin-group release">
+          <p class="checkin-group-title">🕊️ Release</p>
+          <div class="checkin-question">
+            <label class="checkin-label">What am I worried about / need to let go of?</label>
+            <textarea class="checkin-textarea" id="ci-letgo" placeholder="Write it down and release it here. It doesn't need to follow you to sleep."></textarea>
+          </div>
+          <div class="checkin-question">
+            <label class="checkin-label">One thing I want to do differently tomorrow</label>
+            <input class="checkin-input" id="ci-tomorrow" placeholder="Small and specific is best..." />
+          </div>
+        </div>
+
+        <button class="btn-checkin-save" onclick="saveCheckin()">Save today's check-in ✦</button>
+      </div>
+
+      <div class="checkin-saved" id="checkin-saved">
+        <div class="checkin-saved-emoji">🌸</div>
+        <div class="checkin-saved-text">Check-in saved, Abi.</div>
+        <div class="checkin-saved-sub">Every day you show up for yourself matters.</div>
+        <button class="btn-secondary" style="margin-top:16px;" onclick="showScreen('checkin-log')">View pattern log →</button>
+      </div>
+    </div>
+    <div class="northstar-card fade-in-delay">
+      <p class="northstar-label">✦ Your North Star</p>
+      <p class="northstar-text">"A quiet Tuesday afternoon. Dinner on the stove. Kids coming home from the bus stop. Mom nearby. No rushing. Slow, warm, intentional living — in a life built on purpose."</p>
+    </div>
+    <div class="card fade-in-delay2">
+      <p class="card-title">Today's Intentions</p>
+      <p class="card-sub">Things waiting for you — not things you owe anyone. Roll forward freely. ✦</p>
+      <div id="intentions-list"></div>
+      <div class="add-intention">
+        <input type="text" id="new-intention" placeholder="Add an intention..." />
+        <select id="intention-pillar">
+          <option value="roots">🌱 Roots</option>
+          <option value="restore">🛁 Restore</option>
+          <option value="create">✍️ Create</option>
+          <option value="connect">🤍 Connect</option>
+          <option value="build">🗺️ Build</option>
+        </select>
+        <button class="btn-add" onclick="addIntention()">+</button>
+      </div>
+    </div>
+    <div class="spark-card fade-in-delay2">
+      <p class="spark-label">⚡ Today's Spark</p>
+      <p class="spark-text" id="spark-text"></p>
+      <p class="spark-sub">No commitment needed. Just a door left open.</p>
+    </div>
+
+    <!-- SPIRAL BUTTON -->
+    <div style="margin-bottom:12px;">
+      <button onclick="openSpiralMode()" style="width:100%;padding:18px;background:linear-gradient(135deg,#2A1F18,#4A3020);color:rgba(250,246,241,0.7);border:none;border-radius:20px;font-family:Jost,sans-serif;font-size:13px;font-weight:500;cursor:pointer;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:10px;">
+        <span style="font-size:20px;">🌀</span>
+        <span>I need the spiral space</span>
+      </button>
+    </div>
+
+    <!-- BRAIN DUMP -->
+    <div class="card fade-in-delay2">
+      <p class="card-title">🧠 Brain Dump</p>
+      <p class="card-sub">Type everything on your mind — one thought per line. Don't organize. Just dump. Hit the button and AI sorts it for you.</p>
+      <textarea class="dump-textarea" id="dump-input" placeholder="I need to call mom&#10;What if I tried watercolor&#10;Look up Valdosta State deadlines&#10;I feel weird about today&#10;Someday I want to learn Italian&#10;Why do I always do this..."></textarea>
+      <button class="btn-sort" id="sort-btn" onclick="sortDump()">✦ Sort it for me</button>
+      <div class="sort-loading" id="sort-loading">Sorting your thoughts...</div>
+      <div class="dump-results" id="dump-results"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESTORE -->
+<div class="screen" id="restore">
+  <div class="page-header">
+    <p class="page-eyebrow">🛁 Restore</p>
+    <h1 class="page-title">Your <em>Dopamine Menu</em></h1>
+  </div>
+  <div class="scroll-content">
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:16px;font-style:italic;">Pick based on what you have today. All of these count.</p>
+    <div class="dopamine-tier low-tier">
+      <div class="tier-header" onclick="toggleTier(this)">
+        <div class="tier-icon">🌙</div>
+        <div class="tier-info"><div class="tier-name">Horizontal Mode</div><div class="tier-desc">For when getting up feels like too much</div></div>
+        <span class="tier-arrow">▾</span>
+      </div>
+      <div class="tier-items">
+        <div class="tier-item">Munch cuddles in bed<div class="tier-item-note">Let him purr on you. That's medicine.</div></div>
+        <div class="tier-item">Audiobook in your nightgown<div class="tier-item-note">You've read 8 books this year. This counts.</div></div>
+        <div class="tier-item">South Park or Family Guy<div class="tier-item-note">You stopped watching things that made you laugh. Fix that.</div></div>
+        <div class="tier-item">One paragraph in Notes app<div class="tier-item-note">One true thing about your day. You're already a writer.</div></div>
+        <div class="tier-item">Ice roll your face in bed<div class="tier-item-note">Cold, satisfying, zero effort required.</div></div>
+        <div class="tier-item">Slow skincare routine<div class="tier-item-note">A small act of taking care of yourself.</div></div>
+        <div class="tier-item">Candace Owens or a podcast before 7pm<div class="tier-item-note">Your brain loves this. Honor it — just set a stop time.</div></div>
+        <div class="tier-item">Text your mom or Ashley just to say hi<div class="tier-item-note">You don't have to be okay to reach out.</div></div>
+        <div class="tier-item">Warm soup or oatmeal in the kitchen<div class="tier-item-note">Something warm that isn't in your bed.</div></div>
+        <div class="tier-item">Cozy YouTube video essay<div class="tier-item-note">History, true crime, book reviews — whatever pulls you in.</div></div>
+      </div>
+    </div>
+    <div class="dopamine-tier med-tier">
+      <div class="tier-header" onclick="toggleTier(this)">
+        <div class="tier-icon">🌿</div>
+        <div class="tier-info"><div class="tier-name">Soft & Present</div><div class="tier-desc">For when you have a little something in the tank</div></div>
+        <span class="tier-arrow">▾</span>
+      </div>
+      <div class="tier-items">
+        <div class="tier-item">5 minutes on the balcony<div class="tier-item-note">Look at the pond. Let real air hit your face.</div></div>
+        <div class="tier-item">One loop around the pond<div class="tier-item-note">You proved last week this helps. It still does today.</div></div>
+        <div class="tier-item">Read a physical library book<div class="tier-item-note">You got that library card for a reason.</div></div>
+        <div class="tier-item">Pick up crochet — something for your future home<div class="tier-item-note">A blanket for the quiet Tuesday afternoon couch.</div></div>
+        <div class="tier-item">Plan a dream outfit just for fun<div class="tier-item-note">You finally dress the way you've always wanted. Play in that.</div></div>
+        <div class="tier-item">Slow morning coffee — no phone for 20 minutes<div class="tier-item-note">Weekend mornings belong to you.</div></div>
+        <div class="tier-item">Browse a bookstore or library alone<div class="tier-item-note">No agenda. Just wander. Let a cover stop you.</div></div>
+        <div class="tier-item">Make a Pinterest board for your future home<div class="tier-item-note">Slow, cozy, warm, intentional.</div></div>
+        <div class="tier-item">Light a candle and do absolutely nothing<div class="tier-item-note">Sit with the scent. Watch the flame. That's enough.</div></div>
+        <div class="tier-item">Rearrange something in your room<div class="tier-item-note">A fresh layout costs nothing and makes everything feel new.</div></div>
+      </div>
+    </div>
+    <div class="dopamine-tier high-tier">
+      <div class="tier-header" onclick="toggleTier(this)">
+        <div class="tier-icon">✨</div>
+        <div class="tier-info"><div class="tier-name">She's Thriving</div><div class="tier-desc">For the good days — build on them</div></div>
+        <span class="tier-arrow">▾</span>
+      </div>
+      <div class="tier-items">
+        <div class="tier-item">Library visit with Ashley<div class="tier-item-note">The library card moment recharged you. Keep going back.</div></div>
+        <div class="tier-item">Cook something real for dinner<div class="tier-item-note">Practice for the quiet Tuesday afternoon kitchen.</div></div>
+        <div class="tier-item">Deep clean your whole room<div class="tier-item-note">You did this last week and it transformed how you felt.</div></div>
+        <div class="tier-item">Sit by the pool with a book<div class="tier-item-note">You pay for that amenity. Use it guilt free.</div></div>
+        <div class="tier-item">Call your mom — a real call, not a text<div class="tier-item-note">She's your person. You chose Florida to be near her.</div></div>
+        <div class="tier-item">Start writing something just for you<div class="tier-item-note">Not a journal. Just a scene, a thought. See what comes.</div></div>
+        <div class="tier-item">Go thrifting for one cozy home item<div class="tier-item-note">A mug, a throw — something for the life you're building.</div></div>
+        <div class="tier-item">Bake something simple<div class="tier-item-note">Banana bread, cookies. Your future kitchen is practicing.</div></div>
+        <div class="tier-item">Watch a documentary about something random<div class="tier-item-note">You love learning. Feed it something completely new.</div></div>
+        <div class="tier-item">Write a letter to your future kids<div class="tier-item-note">You've been doing this for years. Tell them about today.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE -->
+<div class="screen" id="create">
+  <div class="page-header">
+    <p class="page-eyebrow">✍️ Create</p>
+    <h1 class="page-title">Your <em>Inner World</em></h1>
+  </div>
+  <div class="scroll-content">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('write')">✍️ Write</button>
+      <button class="tab-btn" onclick="switchTab('archive')">📖 Archive</button>
+      <button class="tab-btn" onclick="switchTab('books')">📚 Books</button>
+      <button class="tab-btn" onclick="switchTab('vlog')">🎥 Vlog Ideas</button>
+      <button class="tab-btn" onclick="switchTab('moodboard')">📌 Mood Board</button>
+      <button class="tab-btn" onclick="switchTab('recipes')">🍳 Recipes</button>
+    </div>
+
+    <!-- WRITE TAB -->
+    <div class="tab-content active" id="tab-write">
+      <div class="prompt-card">
+        <p class="prompt-category" id="prompt-category"></p>
+        <p class="prompt-text" id="prompt-text"></p>
+        <button class="prompt-refresh" onclick="refreshPrompt()">✦ Different prompt</button>
+      </div>
+      <div class="card">
+        <textarea class="write-area" id="write-area" placeholder="One true sentence. That's all you need..."></textarea>
+        <button class="btn-save" onclick="saveEntry()">Save this ✦</button>
+      </div>
+      <div class="card">
+        <p class="card-title">Quick Links</p>
+        <a class="external-link" href="https://youtube.com/@abi5254?si=grlwOPYWEhWTMUi4" target="_blank">
+          <span class="link-icon">🎥</span>
+          <div><div class="link-label">Your Vlog Channel</div><div class="link-sub">For your future kids — keep filming</div></div>
+          <span class="link-arrow">↗</span>
+        </a>
+        <a class="external-link" href="https://pin.it/LHDitoVpJ" target="_blank">
+          <span class="link-icon">📌</span>
+          <div><div class="link-label">Pinterest Vision Board</div><div class="link-sub">Your future home, your soft life</div></div>
+          <span class="link-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ARCHIVE TAB -->
+    <div class="tab-content" id="tab-archive">
+      <div class="card">
+        <p class="card-title">Your Archive</p>
+        <p class="card-sub">Every word you've written lives here. All of it counts.</p>
+        <div id="entries-list"><p style="font-size:13px;color:var(--text-light);font-style:italic;">Your words will live here. Every one of them.</p></div>
+      </div>
+    </div>
+
+    <!-- BOOKS TAB -->
+    <div class="tab-content" id="tab-books">
+      <div class="card">
+        <p class="card-title">Your Reading Life</p>
+        <a class="external-link" href="https://www.goodreads.com/user/show/37010939" target="_blank" style="margin-bottom:16px;">
+          <span class="link-icon">📗</span>
+          <div><div class="link-label">Open Goodreads</div><div class="link-sub">Your full reading tracker</div></div>
+          <span class="link-arrow">↗</span>
+        </a>
+        <p class="card-sub" style="margin-bottom:12px;">Quick list — add books as you think of them</p>
+        <div id="books-list"></div>
+        <div class="input-row">
+          <input class="input-field" id="new-book-title" placeholder="Title..." />
+          <input class="input-field" id="new-book-author" placeholder="Author..." />
+          <select class="input-select" id="new-book-status">
+            <option value="want">Want</option>
+            <option value="reading">Reading</option>
+            <option value="done">Done ✓</option>
+          </select>
+          <button class="btn-add" onclick="addBook()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VLOG IDEAS TAB -->
+    <div class="tab-content" id="tab-vlog">
+      <div class="card">
+        <p class="card-title">Vlog Ideas</p>
+        <p class="card-sub">Things to film for your future kids. Capture them before they disappear.</p>
+        <div id="vlog-list"></div>
+        <div class="input-row">
+          <input class="input-field" id="new-vlog" placeholder="An idea to film..." />
+          <button class="btn-add" onclick="addVlog()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOOD BOARD TAB -->
+    <div class="tab-content" id="tab-moodboard">
+      <div class="card">
+        <p class="card-title">Mood Board</p>
+        <p class="card-sub">Links, images, and inspiration for the life you're building.</p>
+        <div class="tab-bar" style="margin-bottom:16px;">
+          <button class="tab-btn active" onclick="switchMoodCat(this,'home')">🏠 Home</button>
+          <button class="tab-btn" onclick="switchMoodCat(this,'style')">👗 Style</button>
+          <button class="tab-btn" onclick="switchMoodCat(this,'life')">🌿 Life</button>
+        </div>
+        <div id="moodboard-list"></div>
+        <div class="input-row" style="flex-wrap:wrap;">
+          <input class="input-field" id="new-mood-url" placeholder="Paste a Pinterest URL or image link..." />
+          <input class="input-field" id="new-mood-note" placeholder="Note about it..." />
+          <button class="btn-add" onclick="addMoodItem()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECIPES TAB -->
+    <div class="tab-content" id="tab-recipes">
+      <div class="card">
+        <p class="card-title">Recipes to Try</p>
+        <p class="card-sub">Your future kitchen is already practicing. Save things here.</p>
+        <div id="recipes-list"></div>
+        <div class="input-row">
+          <input class="input-field" id="new-recipe-name" placeholder="Recipe name..." />
+          <input class="input-field" id="new-recipe-note" placeholder="Why you want to try it..." />
+          <button class="btn-add" onclick="addRecipe()">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ROOTS -->
+<div class="screen" id="roots">
+  <div class="page-header">
+    <p class="page-eyebrow">🌱 Roots</p>
+    <h1 class="page-title">Who You're <em>Becoming</em></h1>
+  </div>
+  <div class="scroll-content">
+    <div class="card">
+      <p class="card-title">Your Vision</p>
+      <p class="vision-text">"A quiet Tuesday afternoon. Dinner on the stove. Kids coming home from the bus stop. Mom nearby. Uncle at the holidays. A dog on the couch. No rushing. No 4:30am alarms. Slow, warm, intentional living — in a life built on purpose, one decision at a time."</p>
+    </div>
+    <div class="card">
+      <p class="card-title">The Roadmap</p>
+      <div class="milestone-item"><div class="milestone-year">2026</div><div><div class="milestone-title">Survive & Transfer</div><div class="milestone-text">Collier County application Mar 13. New school by August. Name change Mar 23.</div></div></div>
+      <div class="milestone-item"><div class="milestone-year">2027</div><div><div class="milestone-title">Tampa. Finally.</div><div class="milestone-text">Move near mom. Own apartment. Munch comes too. MLIS begins full time online.</div></div></div>
+      <div class="milestone-item"><div class="milestone-year">2028</div><div><div class="milestone-title">MLIS Complete</div><div class="milestone-text">Medical librarian applications. Leave the classroom with gratitude. Age 25.</div></div></div>
+      <div class="milestone-item"><div class="milestone-year">2030</div><div><div class="milestone-title">Librarian Career Growing</div><div class="milestone-text">Hybrid or remote role. Roth IRA maxed. Brokerage building. $180k+ saved.</div></div></div>
+      <div class="milestone-item"><div class="milestone-year">2043</div><div><div class="milestone-title">Retire. Done.</div><div class="milestone-text">$900k–$1M saved. $2,900–$3,300/month. Mortgage free. Near mom. Quiet Tuesdays.</div></div></div>
+    </div>
+    <div class="card">
+      <p class="card-title">Your Values</p>
+      <div style="margin-top:4px;">
+        <span class="value-pill">Slowness</span><span class="value-pill">Family</span><span class="value-pill">Coziness</span><span class="value-pill">Intellectual curiosity</span><span class="value-pill">Creating</span><span class="value-pill">Writing</span><span class="value-pill">Motherhood</span><span class="value-pill">Financial freedom</span><span class="value-pill">Quiet living</span><span class="value-pill">Intentionality</span><span class="value-pill">Softness</span><span class="value-pill">Peace</span>
+      </div>
+    </div>
+    <div class="card">
+      <p class="card-title">Quick Links</p>
+      <a class="external-link" href="https://calendar.google.com" target="_blank"><span class="link-icon">📅</span><div><div class="link-label">Google Calendar</div><div class="link-sub">Your schedule — all in one place</div></div><span class="link-arrow">↗</span></a>
+      <a class="external-link" href="https://applitrack.com/collierschools/onlineapp" target="_blank"><span class="link-icon">📋</span><div><div class="link-label">Collier County Application</div><div class="link-sub">March 13th. Before noon.</div></div><span class="link-arrow">↗</span></a>
+      <a class="external-link" href="https://myfrs.com" target="_blank"><span class="link-icon">💰</span><div><div class="link-label">MyFRS — Retirement</div><div class="link-sub">Confirm Investment Plan before August</div></div><span class="link-arrow">↗</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- SPIRAL -->
+<div class="spiral-screen" id="spiral">
+  <p class="spiral-title">You are safe here, Abi</p>
+  <p class="spiral-affirmation">"It's a bad day.<br>Not a bad life."</p>
+  <p class="spiral-affirmation">"There is only succeeding<br>and learning."</p>
+  <p class="spiral-affirmation">"You figured your whole life out<br>on a sick day in your pajamas."</p>
+  <div class="spiral-vision">"A quiet Tuesday afternoon. Dinner on the stove. Kids coming home from the bus stop. Mom nearby. No rushing. That life is being built right now — even on the hard days. Especially on the hard days."</div>
+  <div class="spiral-actions">
+    <button class="spiral-action-btn btn-therapy" onclick="window.open('https://www.lyrahealth.com','_blank')">📞 Book a therapy appointment</button>
+    <button class="spiral-action-btn btn-dopamine" onclick="showScreen('restore');closeSpiralMode()">🌙 Open Dopamine Menu</button>
+    <button class="spiral-action-btn btn-back" onclick="closeSpiralMode()">← I'm okay, take me back</button>
+  </div>
+</div>
+
+<!-- PATTERN LOG -->
+<div class="screen" id="checkin-log">
+  <div class="page-header">
+    <p class="page-eyebrow">📊 Pattern Log</p>
+    <h1 class="page-title">Your <em>Patterns</em></h1>
+  </div>
+  <div class="scroll-content">
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="switchLogView(this,'recent')">Recent</button>
+      <button class="view-btn" onclick="switchLogView(this,'insights')">Insights</button>
+    </div>
+    <div id="log-recent">
+      <div id="pattern-list"><p style="font-size:13px;color:var(--text-light);font-style:italic;">Your check-in history will appear here.</p></div>
+    </div>
+    <div id="log-insights" style="display:none;">
+      <div class="card" id="insights-card">
+        <p class="card-title">Patterns so far</p>
+        <div id="insights-content"><p style="font-size:13px;color:var(--text-light);font-style:italic;">Complete a few check-ins to start seeing patterns.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <button class="nav-btn active" onclick="showScreen('home')" id="nav-home"><span class="icon">🏠</span><span class="label">Home</span></button>
+  <button class="nav-btn" onclick="showScreen('restore')" id="nav-restore"><span class="icon">🛁</span><span class="label">Restore</span></button>
+  <button class="nav-btn" onclick="showScreen('create')" id="nav-create"><span class="icon">✍️</span><span class="label">Create</span></button>
+  <button class="nav-btn" onclick="showScreen('checkin-log')" id="nav-checkin-log"><span class="icon">📊</span><span class="label">Patterns</span></button>
+  <button class="nav-btn" onclick="showScreen('roots')" id="nav-roots"><span class="icon">🌱</span><span class="label">Roots</span></button>
+</nav>
+
+<script>
+// ── DATA ──
+let intentions = JSON.parse(localStorage.getItem('ba-intentions')||'[]');
+let entries = JSON.parse(localStorage.getItem('ba-entries')||'[]');
+let books = JSON.parse(localStorage.getItem('ba-books')||'[]');
+let vlogs = JSON.parse(localStorage.getItem('ba-vlogs')||'[]');
+let moodItems = JSON.parse(localStorage.getItem('ba-mood')||'[]');
+let recipes = JSON.parse(localStorage.getItem('ba-recipes')||'[]');
+let currentMoodCat = 'home';
+let currentPromptIndex = 0;
+let allPrompts = [];
+
+// ── PROMPTS ──
+const promptBanks = {
+  'Self Discovery': [
+    "Who were you three years ago — and what would she think of you right now?",
+    "What is one belief about yourself you inherited that isn't actually true?",
+    "What does 'becoming Abigail' mean to you tonight, specifically?",
+    "What part of yourself has been hiding that deserves more room?",
+    "What would you do differently if you knew nobody was watching?",
+    "What is something you've outgrown that you haven't fully let go of yet?",
+    "What do you want to be known for — not professionally, but as a person?",
+    "What does peace feel like in your body? When did you last feel it?",
+    "What is one thing you've been waiting for permission to do?",
+    "What version of yourself are you most proud of so far?",
+  ],
+  'Letter to Future Kids': [
+    "Dear future kids — today I learned something about myself. It was this:",
+    "Dear future kids — here is what your grandmother is like right now:",
+    "Dear future kids — here is what I hope I remember to teach you:",
+    "Dear future kids — today was hard. Here is what I did with that:",
+    "Dear future kids — here is what Munch is like. You would have loved him.",
+    "Dear future kids — here is what I dream our Tuesday afternoons look like:",
+    "Dear future kids — here is something I never want you to feel alone in:",
+    "Dear future kids — here is what your mom was like at 22:",
+    "Dear future kids — here is what I am building for you right now:",
+    "Dear future kids — here is one thing I want you to know about choosing where to live:",
+  ],
+  'Gratitude': [
+    "Name three things that exist in your life now that didn't exist two years ago.",
+    "What is something ordinary you'd genuinely miss if it disappeared tomorrow?",
+    "What did someone do for you recently that you haven't fully appreciated yet?",
+    "What about your body are you grateful for today — not how it looks, how it works?",
+    "What is one thing about where you live right now that is actually good?",
+    "What conversation this week left you feeling more like yourself?",
+    "What is something you own that quietly makes your life better every day?",
+    "What did you do today that was kind — to yourself or anyone else?",
+    "What is something about Ashley that you're quietly grateful for right now?",
+    "What small sensory thing — smell, texture, sound — brought you comfort recently?",
+  ],
+  'Processing Hard Days': [
+    "What is the heaviest thing you're carrying right now that you haven't said out loud?",
+    "What does your body feel like when you're struggling? Where do you hold it?",
+    "What would you say to yourself from three hours ago at her worst?",
+    "What is one thing that is still true and good, even on a day like today?",
+    "What pattern keeps showing up when things get hard?",
+    "What do you need right now that you haven't let yourself ask for?",
+    "What is the story you're telling yourself about today — is it actually true?",
+    "What would tomorrow look like if you treated yourself with the gentleness you'd give a friend?",
+    "What is one thing you're allowed to feel tonight without fixing or explaining it?",
+    "What is one small thing that made today survivable?",
+  ],
+  'Dream & Vision': [
+    "Describe the kitchen of your future home in sensory detail — smells, sounds, light.",
+    "What does a perfect slow Sunday morning look like in five years?",
+    "What kind of mother do you want to be in the small daily moments?",
+    "Describe your future neighborhood. What does it feel like to walk around it?",
+    "What does your relationship with your mom look like in ten years?",
+    "What does your bookshelf look like in your future home?",
+    "Describe the version of you who has already retired. What does she do on a Tuesday?",
+    "What does financial freedom actually feel like in your body — not the number, the feeling?",
+    "Describe the moment you realize the quiet Tuesday life has arrived.",
+    "What does your creative life look like in five years — are you still writing?",
+  ],
+  'World Observations': [
+    "What did you notice today that most people probably walked past without seeing?",
+    "What is something happening in the world that you have strong feelings about?",
+    "What did one of your students do or say today that stuck with you?",
+    "What is something about Florida that has surprised you?",
+    "What is something about your generation that you find genuinely beautiful?",
+    "What is one thing about American education you wish more people understood?",
+    "What did you read or watch recently that changed how you think about something?",
+    "What is something in nature you've noticed lately — even something small?",
+    "What is one thing about daily life you want to remember exactly as it is right now?",
+    "What conversation recently made you think differently about something?",
+  ],
+  'Memories Worth Keeping': [
+    "Describe a moment from your childhood you never want to forget.",
+    "What is your earliest memory of your mom that captures who she is?",
+    "Describe a moment with Ashley that made you realize she was your person.",
+    "What is something about your grandpa's house in Morrow, Ohio to preserve forever?",
+    "Describe a moment when you felt completely, purely like yourself.",
+    "What is a memory involving food or cooking that matters to you?",
+    "Describe the best version of a holiday memory — what made it feel like home?",
+    "What is something about Munch you want to remember exactly?",
+    "What is a moment from this first year of teaching that was genuinely beautiful?",
+    "What is a memory from before the hard years you want your future kids to know?",
+  ],
+  'Things I Learned': [
+    "What is one thing you understand about yourself today that you didn't know last year?",
+    "What did today teach you about how you handle hard things?",
+    "What is one thing you've learned about money, boundaries, or relationships this year?",
+    "What did a student teach you recently — even accidentally?",
+    "What is one thing you know now about what you need that you couldn't name before?",
+    "What has this season taught you about rest?",
+    "What is one thing you've learned about friendship — what it is and what it isn't?",
+    "What has living with Ashley taught you about yourself?",
+    "What is the most useful thing you learned today — practical or emotional?",
+    "What is something you used to believe that you don't believe anymore?",
+  ],
+};
+
+function buildPromptList() {
+  allPrompts = [];
+  Object.entries(promptBanks).forEach(([cat, prompts]) => {
+    prompts.forEach(p => allPrompts.push({ category: cat, text: p }));
+  });
+  const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(),0,0)) / 86400000);
+  currentPromptIndex = dayOfYear % allPrompts.length;
+  showPrompt(currentPromptIndex);
+}
+
+function showPrompt(index) {
+  const p = allPrompts[index];
+  document.getElementById('prompt-category').textContent = '✦ ' + p.category;
+  document.getElementById('prompt-text').textContent = p.text;
+}
+
+function refreshPrompt() {
+  currentPromptIndex = (currentPromptIndex + 1) % allPrompts.length;
+  showPrompt(currentPromptIndex);
+}
+
+// ── INIT ──
+function init() {
+  const now = new Date();
+  document.getElementById('today-date').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const sparks = [
+    "Have you ever tried watercolor painting? There's a meditative quality that might surprise you.",
+    "What if you learned to make one new recipe this weekend — something completely outside your usual?",
+    "Have you ever tried reading poetry — not analyzing it, just letting it wash over you?",
+    "What's one topic you've always been curious about but never explored? Give it 20 minutes.",
+    "Have you ever tried writing a short story — just for you, no pressure at all?",
+    "What if you spent 10 minutes today learning one thing about medical librarianship?",
+    "Have you ever tried candle making, pressed flowers, or any small craft just to see?",
+    "What's one local spot near you that you've never visited?",
+    "Have you ever tried meditating for just 5 minutes? Not an app. Just silence and breath.",
+    "What if you learned one new word in a language you've always found beautiful?",
+    "Have you ever tried journaling in a different format — lists, letters, stream of consciousness?",
+    "What's a documentary genre you've never explored? History, nature, art, food?",
+    "Have you ever tried baking something completely from scratch — like real bread?",
+    "What if you started a 'things I noticed today' list — tiny observations, no pressure?",
+    "Have you ever tried stargazing? Florida skies away from city lights are something else.",
+  ];
+  document.getElementById('spark-text').textContent = sparks[now.getDay() % sparks.length];
+  buildPromptList();
+  renderIntentions();
+  renderEntries();
+  renderBooks();
+  renderVlogs();
+  renderMoodBoard();
+  renderRecipes();
+}
+
+// ── SCREENS ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+id);
+  if(nb) nb.classList.add('active');
+  window.scrollTo(0,0);
+}
+function openSpiralMode() {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('spiral').classList.add('active');
+  document.getElementById('main-nav').style.display='none';
+}
+function closeSpiralMode() {
+  document.getElementById('main-nav').style.display='flex';
+  showScreen('home');
+}
+
+// ── CHECK-IN ──
+let checkins = JSON.parse(localStorage.getItem('ba-checkins') || '[]');
+let checkinData = { energy: null, sleep: null, cycle: null, battery: null, ate: null };
+
+function selectScale(btn, field) {
+  document.querySelectorAll(`.scale-btn[data-field="${field}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkinData[field] = btn.dataset.val;
+}
+function selectCycle(btn) {
+  document.querySelectorAll('.cycle-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkinData.cycle = btn.dataset.val;
+}
+function selectBattery(btn) {
+  document.querySelectorAll('.battery-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkinData.battery = btn.dataset.val;
+}
+function selectAte(btn) {
+  document.querySelectorAll('.ate-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkinData.ate = btn.dataset.val;
+}
+
+function saveCheckin() {
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' }),
+    dateKey: new Date().toDateString(),
+    energy: checkinData.energy,
+    sleep: checkinData.sleep,
+    cycle: checkinData.cycle,
+    battery: checkinData.battery,
+    ate: checkinData.ate,
+    mood: document.getElementById('ci-mood').value.trim(),
+    body: document.getElementById('ci-body').value.trim(),
+    well: document.getElementById('ci-well').value.trim(),
+    notwell: document.getElementById('ci-notwell').value.trim(),
+    grateful: document.getElementById('ci-grateful').value.trim(),
+    letgo: document.getElementById('ci-letgo').value.trim(),
+    tomorrow: document.getElementById('ci-tomorrow').value.trim(),
+  };
+  checkins.unshift(entry);
+  localStorage.setItem('ba-checkins', JSON.stringify(checkins));
+  document.getElementById('checkin-fields').style.display = 'none';
+  document.getElementById('checkin-saved').style.display = 'block';
+  renderPatternLog();
+  renderInsights();
+}
+
+function reopenCheckin() {
+  document.getElementById('checkin-already-done').style.display = 'none';
+  document.getElementById('checkin-fields').style.display = 'block';
+  document.getElementById('checkin-saved').style.display = 'none';
+}
+
+function checkIfDoneToday() {
+  const today = new Date().toDateString();
+  const doneToday = checkins.find(c => c.dateKey === today);
+  if (doneToday) {
+    document.getElementById('checkin-already-done').style.display = 'block';
+    document.getElementById('checkin-fields').style.display = 'none';
+  }
+}
+
+const cycleLabels = { menstrual:'🔴 Menstrual', follicular:'🌱 Follicular', ovulation:'☀️ Ovulation', luteal:'🌙 Luteal', unsure:'? Unsure' };
+const batteryLabels = { drained:'🪫 Drained', neutral:'😐 Neutral', full:'⚡ Full' };
+const ateLabels = { yes:'✓ Ate well', somewhat:'~ Somewhat', no:'✗ Not enough' };
+const energyLabels = { '1':'😶 1', '2':'🌙 2', '3':'🌿 3', '4':'☀️ 4', '5':'✨ 5' };
+
+function renderPatternLog() {
+  const list = document.getElementById('pattern-list');
+  if (!checkins.length) { list.innerHTML = '<p style="font-size:13px;color:var(--text-light);font-style:italic;">Your check-in history will appear here.</p>'; return; }
+  list.innerHTML = checkins.slice(0, 30).map(c => `
+    <div class="pattern-entry">
+      <div class="pattern-date">${c.date}</div>
+      <div class="pattern-chips">
+        ${c.energy ? `<span class="pattern-chip chip-energy">Energy ${energyLabels[c.energy]}</span>` : ''}
+        ${c.mood ? `<span class="pattern-chip chip-mood">💭 ${c.mood}</span>` : ''}
+        ${c.sleep ? `<span class="pattern-chip chip-sleep">😴 Sleep ${c.sleep}/5</span>` : ''}
+        ${c.cycle ? `<span class="pattern-chip chip-cycle">${cycleLabels[c.cycle]}</span>` : ''}
+        ${c.battery ? `<span class="pattern-chip chip-battery">${batteryLabels[c.battery]}</span>` : ''}
+        ${c.ate ? `<span class="pattern-chip chip-ate">${ateLabels[c.ate]}</span>` : ''}
+      </div>
+      <div class="pattern-text">
+        ${c.well ? `<strong>✓ Well:</strong> ${c.well}<br>` : ''}
+        ${c.grateful ? `<strong>🙏 Grateful:</strong> ${c.grateful}<br>` : ''}
+        ${c.letgo ? `<strong>🕊️ Letting go:</strong> ${c.letgo}` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderInsights() {
+  const el = document.getElementById('insights-content');
+  if (checkins.length < 3) {
+    el.innerHTML = '<p style="font-size:13px;color:var(--text-light);font-style:italic;">Complete at least 3 check-ins to start seeing patterns.</p>';
+    return;
+  }
+  const recent = checkins.slice(0, 14);
+  const energyItems = recent.filter(function(c){return c.energy;});
+  const sleepItems = recent.filter(function(c){return c.sleep;});
+  const avgEnergy = energyItems.length ? (energyItems.reduce(function(a,c){return a+parseInt(c.energy);},0) / energyItems.length).toFixed(1) : 'N/A';
+  const avgSleep = sleepItems.length ? (sleepItems.reduce(function(a,c){return a+parseInt(c.sleep);},0) / sleepItems.length).toFixed(1) : 'N/A';
+  const moods = recent.filter(function(c){return c.mood;}).map(function(c){return c.mood;});
+  const cycles = recent.filter(function(c){return c.cycle && c.cycle !== 'unsure';}).map(function(c){return c.cycle;});
+  const lastCycle = cycles[0] || null;
+  const ateItems = recent.filter(function(c){return c.ate;});
+  const ateWell = recent.filter(function(c){return c.ate==='yes';}).length;
+  const atePct = ateItems.length ? Math.round(ateWell/ateItems.length*100) : null;
+  const lowEnergyDays = recent.filter(function(c){return c.energy && parseInt(c.energy) <= 2;});
+  const lutealLowEnergy = lowEnergyDays.filter(function(c){return c.cycle==='luteal';}).length;
+
+  var html = '';
+
+  // Energy + Sleep grid
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">';
+  html += '<div style="background:var(--warm);border-radius:14px;padding:14px;text-align:center;">';
+  html += '<div style="font-family:Cormorant Garamond,serif;font-size:28px;color:var(--rose);font-weight:600;">' + avgEnergy + '</div>';
+  html += '<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-light);margin-top:4px;">Avg Energy</div></div>';
+  html += '<div style="background:var(--warm);border-radius:14px;padding:14px;text-align:center;">';
+  html += '<div style="font-family:Cormorant Garamond,serif;font-size:28px;color:var(--deep-teal);font-weight:600;">' + avgSleep + '</div>';
+  html += '<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-light);margin-top:4px;">Avg Sleep</div></div></div>';
+
+  // Nourishment
+  if (atePct !== null) {
+    html += '<div style="background:var(--warm);border-radius:14px;padding:14px;margin-bottom:10px;">';
+    html += '<div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px;">Nourishment</div>';
+    html += '<div style="font-size:13px;color:var(--text-mid);">You ate enough on <strong>' + atePct + '%</strong> of tracked days.</div>';
+    if (atePct < 70) html += '<div style="font-size:12px;color:var(--deep-rose);margin-top:6px;font-style:italic;">Your body does better when it is fed consistently. This one matters.</div>';
+    html += '</div>';
+  }
+
+  // Cycle
+  if (lastCycle) {
+    html += '<div style="background:var(--warm);border-radius:14px;padding:14px;margin-bottom:10px;">';
+    html += '<div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px;">Current Cycle Phase</div>';
+    html += '<div style="font-size:13px;color:var(--text-mid);">' + (cycleLabels[lastCycle] || lastCycle) + '</div>';
+    if (lutealLowEnergy > 1) html += '<div style="font-size:12px;color:var(--deep-gold);margin-top:6px;font-style:italic;">Pattern noticed: your energy tends to dip during your luteal phase. This is hormonal and normal — plan lighter days when you can.</div>';
+    html += '</div>';
+  }
+
+  // Moods
+  if (moods.length > 3) {
+    html += '<div style="background:var(--warm);border-radius:14px;padding:14px;">';
+    html += '<div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:8px;">Recent Moods</div>';
+    html += '<div style="display:flex;flex-wrap:wrap;gap:6px;">';
+    moods.slice(0,10).forEach(function(m) {
+      html += '<span style="background:rgba(112,104,160,0.12);color:var(--deep-lavender);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;">' + m + '</span>';
+    });
+    html += '</div></div>';
+  }
+
+  el.innerHTML = html;
+}
+
+function switchLogView(btn, view) {
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('log-recent').style.display = view === 'recent' ? 'block' : 'none';
+  document.getElementById('log-insights').style.display = view === 'insights' ? 'block' : 'none';
+}
+
+// ── ENERGY (legacy kept for compatibility) ──
+const energyResponses = {
+  empty:"You are empty and that is completely valid. Rest is not laziness — it is recovery. Open the Dopamine Menu and pick something from Horizontal Mode. That is all that is needed from you today.",
+  low:"Low is still something. You showed up, you checked in, and that counts. The bar is low today — one small thing is a win.",
+  okay:"Okay is actually pretty good. You have something in the tank today. Maybe a medium tier dopamine item is calling your name.",
+  good:"Good days are worth banking. You have energy — let yourself actually use it for something that feels alive. What does future Abi do on good evenings?",
+  great:"She's thriving. This is the version of you that future Abi is becoming. Lean into it fully — cook something, create something, call your mom.",
+};
+function selectEnergy(btn,level) {
+  document.querySelectorAll('.energy-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const r = document.getElementById('energy-response');
+  if(r){ r.textContent = energyResponses[level]; r.classList.add('visible'); }
+  localStorage.setItem('ba-energy-'+new Date().toDateString(), level);
+}
+
+// ── INTENTIONS ──
+const pillarEmoji={roots:'🌱',restore:'🛁',create:'✍️',connect:'🤍',build:'🗺️'};
+const pillarClass={roots:'pill-roots',restore:'pill-restore',create:'pill-create',connect:'pill-connect',build:'pill-build'};
+function addIntention() {
+  const input=document.getElementById('new-intention');
+  const pillar=document.getElementById('intention-pillar').value;
+  const text=input.value.trim();
+  if(!text) return;
+  intentions.push({id:Date.now(),text,pillar,done:false,date:new Date().toDateString()});
+  localStorage.setItem('ba-intentions',JSON.stringify(intentions));
+  input.value='';
+  renderIntentions();
+}
+function toggleIntention(id) {
+  const item=intentions.find(i=>i.id===id);
+  if(item){item.done=!item.done;localStorage.setItem('ba-intentions',JSON.stringify(intentions));renderIntentions();}
+}
+function renderIntentions() {
+  const list=document.getElementById('intentions-list');
+  const active=intentions.filter(i=>!i.done);
+  const done=intentions.filter(i=>i.done).slice(0,3);
+  const all=[...active,...done];
+  if(!all.length){list.innerHTML='<p style="font-size:13px;color:var(--text-light);font-style:italic;padding:8px 0;">Nothing yet — add your first intention above. ✦</p>';return;}
+  list.innerHTML=all.map(item=>`
+    <div class="intention-item">
+      <div class="intention-check ${item.done?'done':''}" onclick="toggleIntention(${item.id})"></div>
+      <div class="intention-body">
+        <div class="intention-text ${item.done?'done':''}">${item.text}</div>
+        <span class="intention-pill ${pillarClass[item.pillar]}">${pillarEmoji[item.pillar]} ${item.pillar}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── TIERS ──
+function toggleTier(header) {
+  const items=header.nextElementSibling;
+  const arrow=header.querySelector('.tier-arrow');
+  items.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// ── TABS ──
+function switchTab(id) {
+  document.querySelectorAll('#create .tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('#create .tab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+function switchMoodCat(btn,cat) {
+  currentMoodCat=cat;
+  btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMoodBoard();
+}
+
+// ── ENTRIES ──
+function saveEntry() {
+  const text=document.getElementById('write-area').value.trim();
+  if(!text) return;
+  const prompt=allPrompts[currentPromptIndex];
+  entries.unshift({id:Date.now(),text,promptCategory:prompt.category,promptText:prompt.text,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+  localStorage.setItem('ba-entries',JSON.stringify(entries));
+  document.getElementById('write-area').value='';
+  renderEntries();
+}
+function renderEntries() {
+  const list=document.getElementById('entries-list');
+  if(!entries.length){list.innerHTML='<p style="font-size:13px;color:var(--text-light);font-style:italic;">Your words will live here. Every one of them.</p>';return;}
+  list.innerHTML=entries.slice(0,30).map(e=>`
+    <div class="entry-item">
+      <div class="entry-date">${e.date}</div>
+      ${e.promptCategory?`<div class="entry-prompt-label">✦ ${e.promptCategory}</div>`:''}
+      <div class="entry-text">${e.text}</div>
+    </div>`).join('');
+}
+
+// ── BOOKS ──
+const bookTagClass={reading:'tag-reading',want:'tag-want',done:'tag-done'};
+const bookTagLabel={reading:'Reading now',want:'Want to read',done:'Finished ✓'};
+function addBook() {
+  const title=document.getElementById('new-book-title').value.trim();
+  const author=document.getElementById('new-book-author').value.trim();
+  const status=document.getElementById('new-book-status').value;
+  if(!title) return;
+  books.unshift({id:Date.now(),title,author,status});
+  localStorage.setItem('ba-books',JSON.stringify(books));
+  document.getElementById('new-book-title').value='';
+  document.getElementById('new-book-author').value='';
+  renderBooks();
+}
+function renderBooks() {
+  const list=document.getElementById('books-list');
+  if(!books.length){list.innerHTML='<p style="font-size:13px;color:var(--text-light);font-style:italic;margin-bottom:12px;">Your reading list lives here.</p>';return;}
+  list.innerHTML=books.map(b=>`
+    <div class="book-item">
+      <div class="book-status status-${b.status}"></div>
+      <div class="book-body">
+        <div class="book-title">${b.title}</div>
+        ${b.author?`<div class="book-author">${b.author}</div>`:''}
+        <span class="book-tag ${bookTagClass[b.status]}">${bookTagLabel[b.status]}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── VLOGS ──
+function addVlog() {
+  const text=document.getElementById('new-vlog').value.trim();
+  if(!text) return;
+  vlogs.unshift({id:Date.now(),text,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+  localStorage.setItem('ba-vlogs',JSON.stringify(vlogs));
+  document.getElementById('new-vlog').value='';
+  renderVlogs();
+}
+function deleteVlog(id) {
+  vlogs=vlogs.filter(v=>v.id!==id);
+  localStorage.setItem('ba-vlogs',JSON.stringify(vlogs));
+  renderVlogs();
+}
+function renderVlogs() {
+  const list=document.getElementById('vlog-list');
+  if(!vlogs.length){list.innerHTML='<p style="font-size:13px;color:var(--text-light);font-style:italic;margin-bottom:12px;">Ideas to film for your future kids.</p>';return;}
+  list.innerHTML=vlogs.map(v=>`
+    <div class="vlog-item">
+      <div style="flex:1"><div class="vlog-text">${v.text}</div><div class="vlog-date">${v.date}</div></div>
+      <button class="delete-btn" onclick="deleteVlog(${v.id})">×</button>
+    </div>`).join('');
+}
+
+// ── MOOD BOARD ──
+function addMoodItem() {
+  const url=document.getElementById('new-mood-url').value.trim();
+  const note=document.getElementById('new-mood-note').value.trim();
+  if(!url) return;
+  moodItems.unshift({id:Date.now(),url,note,category:currentMoodCat});
+  localStorage.setItem('ba-mood',JSON.stringify(moodItems));
+  document.getElementById('new-mood-url').value='';
+  document.getElementById('new-mood-note').value='';
+  renderMoodBoard();
+}
+function deleteMoodItem(id) {
+  moodItems=moodItems.filter(m=>m.id!==id);
+  localStorage.setItem('ba-mood',JSON.stringify(moodItems));
+  renderMoodBoard();
+}
+function renderMoodBoard() {
+  const list=document.getElementById('moodboard-list');
+  const filtered=moodItems.filter(m=>m.category===currentMoodCat);
+  if(!filtered.length){list.innerHTML='<p style="font-size:13px;color:var(--text-light);font-style:italic;margin-bottom:12px;">Add links and inspiration for this category.</p>';return;}
+  list.innerHTML=filtered.map(m=>`
+    <div class="moodboard-item">
+      <div style="flex:1">
+        <a class="moodboard-link" href="${m.url}" target="_blank">${m.url.length>50?m.url.substring(0,50)+'...':m.url}</a>
+        ${m.note?`<div class="moodboard-note">${m.note}</div>`:''}
+      </div>
+      <button class="moodboard-delete" onclick="deleteMoodItem(${m.id})">×</button>
+    </div>`).join('');
+}
+
+// ── RECIPES ──
+function addRecipe() {
+  const name=document.getElementById('new-recipe-name').value.trim();
+  const note=document.getElementById('new-recipe-note').value.trim();
+  if(!name) return;
+  recipes.unshift({id:Date.now(),name,note});
+  localStorage.setItem('ba-recipes',JSON.stringify(recipes));
+  document.getElementById('new-recipe-name').value='';
+  document.getElementById('new-recipe-note').value='';
+  renderRecipes();
+}
+function renderRecipes() {
+  const list=document.getElementById('recipes-list');
+  if(!recipes.length){list.innerHTML='<p style="font-size:13px;color:var(--text-light);font-style:italic;margin-bottom:12px;">Recipes your future kitchen is waiting for.</p>';return;}
+  list.innerHTML=recipes.map(r=>`
+    <div class="recipe-item">
+      <div class="recipe-name">${r.name}</div>
+      ${r.note?`<div class="recipe-note">${r.note}</div>`:''}
+    </div>`).join('');
+}
+
+init();
+
+// ── BRAIN DUMP ──
+let dumpItems = JSON.parse(localStorage.getItem('ba-dump') || '[]');
+
+const catConfig = {
+  todo:     { emoji: '✅', label: 'To-Do',    cls: 'cat-todo' },
+  ideas:    { emoji: '💡', label: 'Ideas',     cls: 'cat-ideas' },
+  research: { emoji: '🔍', label: 'Research',  cls: 'cat-research' },
+  someday:  { emoji: '🌙', label: 'Someday',   cls: 'cat-someday' },
+  feels:    { emoji: '🌿', label: 'Feels',     cls: 'cat-feels' },
+  questions:{ emoji: '❓', label: 'Questions', cls: 'cat-questions' },
+};
+
+async function sortDump() {
+  const raw = document.getElementById('dump-input').value.trim();
+  if (!raw) return;
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return;
+
+  const btn = document.getElementById('sort-btn');
+  const loading = document.getElementById('sort-loading');
+  btn.disabled = true;
+  btn.textContent = 'Sorting...';
+  loading.style.display = 'block';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are sorting brain dump items for Abi, a 22-year-old teacher building her life intentionally.
+
+Sort each item into exactly one category:
+- todo: concrete actions to actually do
+- ideas: creative sparks, what-ifs, inspirations  
+- research: things to look up or learn more about
+- someday: dreams or plans for the future, not urgent
+- feels: emotions, processing, things she needs to sit with
+- questions: things she is wondering or uncertain about
+
+Items to sort:
+${lines.map((l, i) => `${i + 1}. ${l}`).join('\n')}
+
+Respond ONLY with valid JSON, no other text:
+{"sorted": [{"text": "item text", "category": "todo"}, ...]}`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    parsed.sorted.forEach(item => {
+      dumpItems.unshift({
+        id: Date.now() + Math.random(),
+        text: item.text,
+        category: item.category,
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      });
+    });
+
+    localStorage.setItem('ba-dump', JSON.stringify(dumpItems));
+    document.getElementById('dump-input').value = '';
+    renderDump();
+  } catch(e) {
+    // Fallback: simple keyword sort if AI fails
+    lines.forEach(line => {
+      const l = line.toLowerCase();
+      let category = 'ideas';
+      if (/need to|have to|must|call|text|email|apply|submit|book|pay|check|do|get|buy|clean|fix|send/.test(l)) category = 'todo';
+      else if (/look up|research|learn|find out|read about|google|search|study/.test(l)) category = 'research';
+      else if (/someday|one day|eventually|future|when i|maybe later|dream|wish/.test(l)) category = 'someday';
+      else if (/feel|felt|feeling|weird|sad|happy|anxious|stressed|hurt|miss|lonely|overwhelmed|scared|angry/.test(l)) category = 'feels';
+      else if (/why|how|what if|wonder|should i|is it|does|can i|am i|\?/.test(l)) category = 'questions';
+      dumpItems.unshift({ id: Date.now() + Math.random(), text: line, category, date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) });
+    });
+    localStorage.setItem('ba-dump', JSON.stringify(dumpItems));
+    document.getElementById('dump-input').value = '';
+    renderDump();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✦ Sort it for me';
+    loading.style.display = 'none';
+  }
+}
+
+function deleteDumpItem(id) {
+  dumpItems = dumpItems.filter(d => d.id !== id);
+  localStorage.setItem('ba-dump', JSON.stringify(dumpItems));
+  renderDump();
+}
+
+function sendToIntentions(id) {
+  const item = dumpItems.find(d => d.id === id);
+  if (!item) return;
+  intentions.push({ id: Date.now(), text: item.text, pillar: 'roots', done: false, date: new Date().toDateString() });
+  localStorage.setItem('ba-intentions', JSON.stringify(intentions));
+  deleteDumpItem(id);
+  renderIntentions();
+  alert('Added to Today\'s Intentions ✦');
+}
+
+function renderDump() {
+  const results = document.getElementById('dump-results');
+  if (!dumpItems.length) { results.innerHTML = ''; return; }
+
+  const grouped = {};
+  Object.keys(catConfig).forEach(k => grouped[k] = []);
+  dumpItems.forEach(item => { if (grouped[item.category]) grouped[item.category].push(item); });
+
+  results.innerHTML = Object.entries(catConfig).map(([key, cfg]) => {
+    const items = grouped[key];
+    if (!items.length) return '';
+    return `<div class="dump-category ${cfg.cls}">
+      <div class="dump-cat-header">
+        <span style="font-size:16px">${cfg.emoji}</span>
+        <span class="dump-cat-label">${cfg.label}</span>
+        <span class="dump-cat-count">${items.length}</span>
+      </div>
+      ${items.map(item => `
+        <div class="dump-item">
+          <div class="dump-item-text">${item.text}</div>
+          <div class="dump-item-actions">
+            ${key === 'todo' ? `<button class="dump-action-btn" onclick="sendToIntentions(${item.id})">→ Intentions</button>` : ''}
+            <button class="dump-action-btn" onclick="deleteDumpItem(${item.id})">×</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+renderDump();
+checkIfDoneToday();
+renderPatternLog();
+renderInsights();
+
+// ── NOTIFICATIONS ──
+const nudges = [
+  { hour: 7,  min: 0,  day: null, title: "Good morning, Abi", body: "A new day is waiting for you. Open Becoming Abigail when you're ready." },
+  { hour: 15, min: 45, day: null, title: "You made it home.", body: "Put your bag down. Take a breath. Open Becoming Abigail." },
+  { hour: 19, min: 0,  day: null, title: "Your evening prompt is waiting.", body: "One true sentence is enough. Your archive is ready for you." },
+  { hour: 18, min: 0,  day: 0,    title: "Sunday reset, Abi.", body: "A gentle moment before the week begins. You know what to do." },
+];
+
+function enableNotifications() {
+  if (!('Notification' in window)) {
+    document.getElementById('notif-status-text').textContent = 'Notifications not supported on this browser.';
+    return;
+  }
+  Notification.requestPermission().then(function(permission) {
+    if (permission === 'granted') {
+      document.getElementById('notif-dot').classList.add('active');
+      document.getElementById('notif-status-text').textContent = 'Nudges enabled ✓';
+      document.getElementById('notif-btn').textContent = 'Nudges are on ✓';
+      document.getElementById('notif-btn').style.background = 'var(--deep-sage)';
+      document.getElementById('notif-btn').disabled = true;
+      localStorage.setItem('ba-notif', 'granted');
+      scheduleNudges();
+    } else {
+      document.getElementById('notif-status-text').textContent = 'Permission denied — enable in iPhone Settings > Safari.';
+    }
+  });
+}
+
+function scheduleNudges() {
+  nudges.forEach(function(nudge) {
+    scheduleNext(nudge);
+  });
+}
+
+function scheduleNext(nudge) {
+  var now = new Date();
+  var next = new Date();
+  next.setHours(nudge.hour, nudge.min, 0, 0);
+
+  // If Sunday-only nudge
+  if (nudge.day !== null) {
+    var daysUntil = (nudge.day - now.getDay() + 7) % 7;
+    if (daysUntil === 0 && now > next) daysUntil = 7;
+    next.setDate(next.getDate() + daysUntil);
+  } else {
+    if (now >= next) next.setDate(next.getDate() + 1);
+  }
+
+  var delay = next.getTime() - now.getTime();
+  setTimeout(function() {
+    if (Notification.permission === 'granted') {
+      new Notification(nudge.title, { body: nudge.body, icon: '' });
+    }
+    // Reschedule for next occurrence
+    var rescheduleDelay = nudge.day !== null ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+    setTimeout(function() { scheduleNext(nudge); }, rescheduleDelay);
+  }, delay);
+}
+
+function checkNotifStatus() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted' || localStorage.getItem('ba-notif') === 'granted') {
+    document.getElementById('notif-dot').classList.add('active');
+    document.getElementById('notif-status-text').textContent = 'Nudges enabled ✓';
+    var btn = document.getElementById('notif-btn');
+    if (btn) { btn.textContent = 'Nudges are on ✓'; btn.disabled = true; }
+    scheduleNudges();
+  }
+}
+
+checkNotifStatus();
+</script>
+</body>
+</html>
